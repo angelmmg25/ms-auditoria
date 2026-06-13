@@ -2,10 +2,10 @@ package cl.kiosko.ms_auditoria3.service;
 
 import cl.kiosko.ms_auditoria3.DTO.AuditoriaRequestDTO;
 import cl.kiosko.ms_auditoria3.DTO.AuditoriaResponseDTO;
+import cl.kiosko.ms_auditoria3.exception.ResourceNotFoundException;
 import cl.kiosko.ms_auditoria3.model.Auditoria;
 import cl.kiosko.ms_auditoria3.repository.AuditoriaRepository;
 import org.springframework.stereotype.Service;
-import cl.kiosko.ms_auditoria3.exception.ResourceNotFoundException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -19,7 +19,7 @@ public class AuditoriaService {
         this.repository = repository;
     }
 
-    public AuditoriaResponseDTO registrar(AuditoriaRequestDTO dto) {
+    public AuditoriaResponseDTO crear(AuditoriaRequestDTO dto) {
 
         Auditoria auditoria = Auditoria.builder()
                 .entidad(dto.getEntidad())
@@ -91,7 +91,11 @@ public class AuditoriaService {
 
     private Auditoria buscarEntidadPorId(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Auditoría no encontrada con ID: " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Auditoría no encontrada con ID: " + id
+                        )
+                );
     }
 
     private AuditoriaResponseDTO convertirAResponseDTO(Auditoria auditoria) {

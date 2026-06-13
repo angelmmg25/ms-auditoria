@@ -9,5 +9,4 @@ class MsAuditoria3ApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
 }

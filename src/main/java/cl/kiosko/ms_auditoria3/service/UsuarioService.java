@@ -2,6 +2,8 @@ package cl.kiosko.ms_auditoria3.service;
 
 import cl.kiosko.ms_auditoria3.DTO.UsuarioRequestDTO;
 import cl.kiosko.ms_auditoria3.DTO.UsuarioResponseDTO;
+import cl.kiosko.ms_auditoria3.exception.DuplicateResourceException;
+import cl.kiosko.ms_auditoria3.exception.ResourceNotFoundException;
 import cl.kiosko.ms_auditoria3.model.Usuario;
 import cl.kiosko.ms_auditoria3.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,7 +27,9 @@ public class UsuarioService {
     public UsuarioResponseDTO crear(UsuarioRequestDTO dto) {
 
         if (repository.existsByUsername(dto.getUsername())) {
-            throw new RuntimeException("El username ya está registrado: " + dto.getUsername());
+            throw new DuplicateResourceException(
+                    "El username ya está registrado: " + dto.getUsername()
+            );
         }
 
         Usuario usuario = Usuario.builder()
@@ -58,7 +62,9 @@ public class UsuarioService {
 
         if (!existente.getUsername().equals(dto.getUsername())
                 && repository.existsByUsername(dto.getUsername())) {
-            throw new RuntimeException("El username ya está registrado: " + dto.getUsername());
+            throw new DuplicateResourceException(
+                    "El username ya está registrado: " + dto.getUsername()
+            );
         }
 
         existente.setUsername(dto.getUsername());
@@ -78,7 +84,11 @@ public class UsuarioService {
 
     private Usuario buscarEntidadPorId(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con ID: " + id));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Usuario no encontrado con ID: " + id
+                        )
+                );
     }
 
     private UsuarioResponseDTO convertirAResponseDTO(Usuario usuario) {

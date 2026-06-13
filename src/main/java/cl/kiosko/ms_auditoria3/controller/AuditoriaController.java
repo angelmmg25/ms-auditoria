@@ -3,9 +3,7 @@ package cl.kiosko.ms_auditoria3.controller;
 import cl.kiosko.ms_auditoria3.DTO.AuditoriaRequestDTO;
 import cl.kiosko.ms_auditoria3.DTO.AuditoriaResponseDTO;
 import cl.kiosko.ms_auditoria3.service.AuditoriaService;
-
 import jakarta.validation.Valid;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,21 +24,18 @@ public class AuditoriaController {
     public ResponseEntity<AuditoriaResponseDTO> crear(
             @Valid @RequestBody AuditoriaRequestDTO dto) {
 
-        AuditoriaResponseDTO response = service.registrar(dto);
+        AuditoriaResponseDTO response = service.crear(dto);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
     public ResponseEntity<List<AuditoriaResponseDTO>> listar() {
-
         return ResponseEntity.ok(service.listar());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AuditoriaResponseDTO> obtener(
-            @PathVariable Long id) {
-
+    public ResponseEntity<AuditoriaResponseDTO> obtener(@PathVariable Long id) {
         return ResponseEntity.ok(service.obtener(id));
     }
 
