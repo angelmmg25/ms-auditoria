@@ -11,8 +11,8 @@
 	<groupId>cl.kiosko</groupId>
 	<artifactId>ms_auditoria3</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<name>ms_auditoria3</name>
+	<description>Microservicio de auditoría con JWT, Spring Security, Flyway, MySQL y Swagger</description>
 	<url/>
 	<licenses>
 		<license/>

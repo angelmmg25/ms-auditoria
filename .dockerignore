@@ -1,0 +1,13 @@
+target
+.git
+.github
+.idea
+.vscode
+
+*.log
+
+test_output.txt
+
+README.md
+
+postman
