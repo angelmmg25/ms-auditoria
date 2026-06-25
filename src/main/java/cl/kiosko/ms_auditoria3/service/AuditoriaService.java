@@ -34,6 +34,21 @@ public class AuditoriaService {
         return convertirAResponseDTO(guardada);
     }
 
+    public AuditoriaResponseDTO registrarEvento(AuditoriaRequestDTO dto) {
+
+        Auditoria auditoria = Auditoria.builder()
+                .entidad(dto.getEntidad())
+                .accion(dto.getAccion())
+                .usuario(dto.getUsuario())
+                .estado(dto.getEstado())
+                .detalle(dto.getDetalle())
+                .build();
+
+        Auditoria guardada = repository.save(auditoria);
+
+        return convertirAResponseDTO(guardada);
+    }
+
     public List<AuditoriaResponseDTO> listar() {
         return repository.findAll()
                 .stream()
@@ -43,7 +58,6 @@ public class AuditoriaService {
 
     public AuditoriaResponseDTO obtener(Long id) {
         Auditoria auditoria = buscarEntidadPorId(id);
-
         return convertirAResponseDTO(auditoria);
     }
 
@@ -64,7 +78,6 @@ public class AuditoriaService {
 
     public void eliminar(Long id) {
         Auditoria auditoria = buscarEntidadPorId(id);
-
         repository.delete(auditoria);
     }
 
