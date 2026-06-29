@@ -5,6 +5,9 @@ import cl.kiosko.ms_auditoria3.DTO.AuditoriaResponseDTO;
 import cl.kiosko.ms_auditoria3.exception.ResourceNotFoundException;
 import cl.kiosko.ms_auditoria3.model.Auditoria;
 import cl.kiosko.ms_auditoria3.repository.AuditoriaRepository;
+import cl.kiosko.ms_auditoria3.websocket.AuditoriaWebSocketHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,28 +16,29 @@ import java.util.stream.Collectors;
 @Service
 public class AuditoriaService {
 
-    private final AuditoriaRepository repository;
+    private static final Logger log =
+            LoggerFactory.getLogger(AuditoriaService.class);
 
-    public AuditoriaService(AuditoriaRepository repository) {
+    private final AuditoriaRepository repository;
+    private final AuditoriaWebSocketHandler webSocketHandler;
+
+    public AuditoriaService(
+            AuditoriaRepository repository,
+            AuditoriaWebSocketHandler webSocketHandler) {
+
         this.repository = repository;
+        this.webSocketHandler = webSocketHandler;
     }
 
     public AuditoriaResponseDTO crear(AuditoriaRequestDTO dto) {
-
-        Auditoria auditoria = Auditoria.builder()
-                .entidad(dto.getEntidad())
-                .accion(dto.getAccion())
-                .usuario(dto.getUsuario())
-                .estado(dto.getEstado())
-                .detalle(dto.getDetalle())
-                .build();
-
-        Auditoria guardada = repository.save(auditoria);
-
-        return convertirAResponseDTO(guardada);
+        return guardarAuditoria(dto);
     }
 
     public AuditoriaResponseDTO registrarEvento(AuditoriaRequestDTO dto) {
+        return guardarAuditoria(dto);
+    }
+
+    private AuditoriaResponseDTO guardarAuditoria(AuditoriaRequestDTO dto) {
 
         Auditoria auditoria = Auditoria.builder()
                 .entidad(dto.getEntidad())
@@ -46,7 +50,19 @@ public class AuditoriaService {
 
         Auditoria guardada = repository.save(auditoria);
 
-        return convertirAResponseDTO(guardada);
+        log.info(
+                "Auditoría registrada: entidad={}, accion={}, usuario={}, estado={}",
+                guardada.getEntidad(),
+                guardada.getAccion(),
+                guardada.getUsuario(),
+                guardada.getEstado()
+        );
+
+        AuditoriaResponseDTO response = convertirAResponseDTO(guardada);
+
+        webSocketHandler.enviarAuditoria(response);
+
+        return response;
     }
 
     public List<AuditoriaResponseDTO> listar() {
@@ -73,12 +89,18 @@ public class AuditoriaService {
 
         Auditoria actualizada = repository.save(existente);
 
+        log.info("Auditoría actualizada con ID: {}", id);
+
         return convertirAResponseDTO(actualizada);
     }
 
     public void eliminar(Long id) {
+
         Auditoria auditoria = buscarEntidadPorId(id);
+
         repository.delete(auditoria);
+
+        log.info("Auditoría eliminada con ID: {}", id);
     }
 
     public List<AuditoriaResponseDTO> buscarPorUsuario(String usuario) {

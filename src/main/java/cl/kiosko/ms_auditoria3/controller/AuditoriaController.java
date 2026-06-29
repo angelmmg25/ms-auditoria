@@ -43,6 +43,24 @@ public class AuditoriaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @Operation(
+            summary = "Registrar evento de auditoría",
+            description = "Recibe y registra un evento de auditoría enviado desde otro microservicio"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Evento de auditoría registrado correctamente"),
+            @ApiResponse(responseCode = "400", description = "Datos inválidos"),
+            @ApiResponse(responseCode = "401", description = "Token no enviado o inválido"),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado")
+    })
+    @PostMapping("/evento")
+    public ResponseEntity<AuditoriaResponseDTO> registrarEvento(
+            @Valid @RequestBody AuditoriaRequestDTO dto) {
+
+        AuditoriaResponseDTO response = service.registrarEvento(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
     @Operation(summary = "Listar auditorías", description = "Obtiene todas las auditorías registradas")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Auditorías obtenidas correctamente"),
